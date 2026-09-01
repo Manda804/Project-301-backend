@@ -1,0 +1,8 @@
+{
+  "hazards": [
+    { "id":1, "type":"School Zone",      "description":"Primary school — children crossing", "lat":-15.4155, "lon":28.2760, "radius":250 },
+    { "id":2, "type":"Sharp Curve",      "description":"Sharp right-hand bend",              "lat":-15.4200, "lon":28.2850, "radius":150 },
+    { "id":3, "type":"Speed Bump",       "description":"3 speed humps ahead",                "lat":-15.4167, "lon":28.2830, "radius":100 },
+    { "id":4, "type":"Construction Zone","description":"Road works — single lane",            "lat":-15.4080, "lon":28.2845, "radius":300 }
+  ]
+}
