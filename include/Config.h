@@ -10,6 +10,7 @@
 // DEVICE IDENTITY
 // ------------------------------------------------------------
 #define DEVICE_ID               "ESP32-001"
+#define DEVICE_NAME             "ESP32_ 01"
 #define FIRMWARE_VERSION        "1.0.0"
 
 // ------------------------------------------------------------
@@ -27,14 +28,14 @@
 // Find it with: ipconfig (Windows) or ifconfig (Linux/Mac)
 // Run Django with: python manage.py runserver 0.0.0.0:8000
 // ------------------------------------------------------------
-#define API_BASE_URL            "http://192.168.136.184:8000"
+#define API_BASE_URL            "http://192.168.127.184:8000"
 #define API_TELEMETRY_UPLOAD    "/api/telemetry/upload/"
 #define API_MAP_CHECK_UPDATE    "/api/maps/check-update/"
 #define API_MAP_DOWNLOAD        "/api/maps/download/"
 #define API_TIMEOUT_MS          10000
 
 // WebSocket — Django ASGI /ws/telemetry/
-#define WS_HOST                 "192.168.136.184"
+#define WS_HOST                 "192.168.127.184"
 #define WS_PORT                 8000
 #define WS_PATH                 "/ws/telemetry/"
 

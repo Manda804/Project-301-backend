@@ -41,6 +41,7 @@ bool TelemetryManager::sendRestTelemetry(const SystemState& state) {
 String TelemetryManager::_buildPayload(const SystemState& state) {
     JsonDocument doc;
     doc["device_id"]    = DEVICE_ID;
+    doc["device_name"] = DEVICE_NAME;
     doc["speed"]        = state.speedKmh;          // from OBD
     doc["road_name"]    = state.currentRoad.name;
     doc["speed_limit"]  = state.currentRoad.speedLimitKmh;
