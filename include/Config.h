@@ -33,6 +33,10 @@
 #define API_MAP_CHECK_UPDATE    "/api/maps/check-update/"
 #define API_MAP_DOWNLOAD        "/api/maps/download/"
 #define API_TIMEOUT_MS          10000
+#define OFFLINE_LOG_FILE        "/logs/telemetry_log.json"
+#define OFFLINE_LOG_MAX_BYTES   512000
+#define OFFLINE_LOG_INTERVAL_MS 10000
+#define OFFLINE_SYNC_ENDPOINT   "/api/telemetry/batch-upload/"
 
 // WebSocket — Django ASGI /ws/telemetry/
 #define WS_HOST                 "192.168.127.184"

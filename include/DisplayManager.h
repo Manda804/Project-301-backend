@@ -23,7 +23,8 @@ public:
                     bool onRoad, bool nearRoad);
     void updateHazard(bool active, const char* hazardType, float distanceM);
     void updateStatusBar(bool wifi, bool ws, bool sd, bool obd,
-                         const char* mapVersion);
+                         const char* mapVersion, bool offlineMode,
+                         uint32_t pendingLogCount);
     void updateGps(bool moduleDetected, bool hasFix,
                    uint8_t satellites, double lat, double lon);
 
@@ -48,7 +49,8 @@ private:
     static constexpr int16_t GPS_BOX_H     = 44;   // taller for lat/lon
 
     void _drawStatusBar(bool wifi, bool ws, bool sd, bool obd,
-                        const char* ver);
+                        const char* ver, bool offlineMode,
+                        uint32_t pendingLogCount);
     void _drawSpeedBox(float current, float limit, bool obdConnected);
     void _drawRoadBox(const char* name, float limit,
                       bool onRoad, bool nearRoad);

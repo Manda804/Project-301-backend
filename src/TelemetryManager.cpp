@@ -38,6 +38,19 @@ bool TelemetryManager::sendRestTelemetry(const SystemState& state) {
     return ok;
 }
 
+bool TelemetryManager::syncOfflineLogs(const String& jsonArray) {
+    if (!_wifi.isConnected()) return false;
+
+    HTTPClient http;
+    http.begin(String(API_BASE_URL) + OFFLINE_SYNC_ENDPOINT);
+    http.addHeader("Content-Type", "application/json");
+    http.setTimeout(30000);
+    int code = http.POST(jsonArray);
+    http.end();
+    Serial.printf("[Telemetry] Sync: HTTP %d\n", code);
+    return code == 200 || code == 201;
+}
+
 String TelemetryManager::_buildPayload(const SystemState& state) {
     JsonDocument doc;
     doc["device_id"]    = DEVICE_ID;

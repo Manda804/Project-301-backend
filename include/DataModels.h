@@ -87,6 +87,9 @@ struct SystemState {
     bool    wifiConnected  = false;
     bool    wsConnected    = false;
     bool    sdReady        = false;
+    bool    offlineMode    = false;
+    uint32_t pendingLogCount = 0;
+    unsigned long lastOfflineLogMs = 0;
 
     // Map
     MapVersion mapVersion;

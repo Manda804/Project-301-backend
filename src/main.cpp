@@ -41,6 +41,7 @@
 #include "BuzzerManager.h"
 #include "GPSManager.h"
 #include "OBDManager.h"
+#include "OfflineLogger.h"
 
 // ── Module instances ─────────────────────────────────────────
 static DisplayManager   display;
@@ -52,6 +53,7 @@ static UpdateManager    updater(wifiMgr, storage);
 static BuzzerManager    buzzer;
 static GPSManager       gps;
 static OBDManager       obd;
+static OfflineLogger    offlineLogger;
 
 // ── Application state ────────────────────────────────────────
 static SystemState state;
@@ -74,6 +76,8 @@ static bool  prevWifi         = false;
 static bool  prevWs           = false;
 static bool  prevSd           = false;
 static bool  prevObd          = false;
+static bool  prevOffline      = false;
+static uint32_t prevPendingLogs = 0;
 static bool  prevGpsFix       = false;
 static bool  prevGpsModule    = false;
 static double prevLat         = 0.0;
@@ -140,6 +144,7 @@ void setup() {
     bootStep("[Boot] 4/7 Mounting SD card...");
     display.showMessage("Storage", "Mounting SD...");
     state.sdReady = storage.initSD();
+    offlineLogger.begin();
     if (state.sdReady) {
         bootStep("[Boot] SD OK — loading map data...");
         storage.loadMapVersion(state.mapVersion);
@@ -179,6 +184,7 @@ void setup() {
         display.showMessage("Network", "Offline Mode");
         delay(800);
     }
+    state.offlineMode = !state.wifiConnected;
 
     // ── 7. WebSocket ─────────────────────────────────────────
     bootStep("[Boot] 7/7 Starting WebSocket...");
@@ -264,7 +270,10 @@ static void taskDisplay() {
     bool statusChanged = state.wifiConnected != prevWifi
                       || state.wsConnected   != prevWs
                       || state.sdReady       != prevSd
-                      || state.obdConnected  != prevObd;
+                      || state.obdConnected  != prevObd
+                      || state.offlineMode   != prevOffline
+                      || state.pendingLogCount != prevPendingLogs
+                      || state.pendingLogCount > 0;
 
     if (speedChanged) {
         display.updateSpeed(state.speedKmh,
@@ -291,11 +300,14 @@ static void taskDisplay() {
     if (statusChanged) {
         display.updateStatusBar(state.wifiConnected, state.wsConnected,
                                 state.sdReady, state.obdConnected,
-                                state.mapVersion.local);
+                                state.mapVersion.local, state.offlineMode,
+                                state.pendingLogCount);
         prevWifi = state.wifiConnected;
         prevWs   = state.wsConnected;
         prevSd   = state.sdReady;
         prevObd  = state.obdConnected;
+        prevOffline = state.offlineMode;
+        prevPendingLogs = state.pendingLogCount;
     }
 
     // GPS box — update when fix state, module state, or coordinates change
@@ -403,6 +415,34 @@ static void taskWebSocket() {
 // ────────────────────────────────────────────────────────────
 static void taskTelemetry() {
     unsigned long now = millis();
+    state.offlineMode = !state.wifiConnected;
+
+    if (state.offlineMode) {
+        if (state.sdReady
+            && now - state.lastOfflineLogMs >= OFFLINE_LOG_INTERVAL_MS) {
+            offlineLogger.logTelemetry(state);
+            state.lastOfflineLogMs = now;
+            state.pendingLogCount = offlineLogger.getPendingCount();
+        }
+        return;
+    }
+
+    if (offlineLogger.hasPendingLogs()) {
+        if (now - state.lastOfflineLogMs >= 5000) {
+            state.lastOfflineLogMs = now;
+            bool synced = telemetry.syncOfflineLogs(
+                offlineLogger.readLogForUpload());
+            if (synced) {
+                offlineLogger.clearLog();
+                state.pendingLogCount = 0;
+                Serial.println("[Offline] Sync successful - log cleared");
+            } else {
+                state.pendingLogCount = offlineLogger.getPendingCount();
+                Serial.println("[Offline] Sync failed - will retry");
+            }
+        }
+        return;
+    }
 
     if (state.wsConnected
         && now - lastWsTelMs >= WS_TELEMETRY_INTERVAL_MS) {
@@ -456,6 +496,8 @@ static void resetDisplayCache() {
     prevWs           = !state.wsConnected;
     prevSd           = !state.sdReady;
     prevObd          = !state.obdConnected;
+    prevOffline      = !state.offlineMode;
+    prevPendingLogs  = state.pendingLogCount == 0 ? 1 : 0;
     prevGpsFix       = !state.gps.hasFix;
     prevGpsModule    = !state.gps.moduleDetected;
     prevLat          = 0.0;

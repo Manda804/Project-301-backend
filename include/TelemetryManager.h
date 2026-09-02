@@ -20,6 +20,7 @@ public:
     void loopWebSocket();
     bool sendWsTelemetry(const SystemState& state);
     bool sendRestTelemetry(const SystemState& state);
+    bool syncOfflineLogs(const String& jsonArray);
     bool isWsConnected() const { return _wsConnected; }
 
 private:

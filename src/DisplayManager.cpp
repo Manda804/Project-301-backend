@@ -25,7 +25,8 @@ void DisplayManager::drawDashboard(const SystemState& state) {
     _tft.fillScreen(CLR_BACKGROUND);
     _drawStatusBar(state.wifiConnected, state.wsConnected,
                    state.sdReady, state.obdConnected,
-                   state.mapVersion.local);
+                   state.mapVersion.local, state.offlineMode,
+                   state.pendingLogCount);
     _drawSpeedBox(state.speedKmh, state.currentRoad.speedLimitKmh,
                   state.obdConnected);
     _drawRoadBox(state.currentRoad.name, state.currentRoad.speedLimitKmh,
@@ -56,9 +57,11 @@ void DisplayManager::updateHazard(bool active, const char* hazardType,
 }
 
 void DisplayManager::updateStatusBar(bool wifi, bool ws, bool sd, bool obd,
-                                      const char* mapVersion) {
+                                      const char* mapVersion, bool offlineMode,
+                                      uint32_t pendingLogCount) {
     _tft.fillRect(0, STATUS_BAR_Y, TFT_WIDTH, STATUS_BAR_H, CLR_BACKGROUND);
-    _drawStatusBar(wifi, ws, sd, obd, mapVersion);
+    _drawStatusBar(wifi, ws, sd, obd, mapVersion, offlineMode,
+                   pendingLogCount);
 }
 
 void DisplayManager::updateGps(bool moduleDetected, bool hasFix,
@@ -90,13 +93,17 @@ void DisplayManager::showMessage(const char* title, const char* body) {
 // ── Private draw helpers ─────────────────────────────────────
 
 void DisplayManager::_drawStatusBar(bool wifi, bool ws, bool sd,
-                                     bool obd, const char* ver) {
+                                     bool obd, const char* ver, bool offlineMode,
+                                     uint32_t pendingLogCount) {
     _tft.fillRect(0, STATUS_BAR_Y, TFT_WIDTH, STATUS_BAR_H, CLR_PANEL);
     _tft.setTextSize(1);
 
-    _tft.setTextColor(wifi ? CLR_SPEED_OK : CLR_SPEED_OVER);
+    bool syncing = wifi && pendingLogCount > 0;
+    bool blinkOn = (millis() / 500) % 2 == 0;
+    _tft.setTextColor(offlineMode ? CLR_SPEED_WARN
+                     : syncing ? CLR_ACCENT : CLR_SPEED_OK);
     _tft.setCursor(2, 7);
-    _tft.print(wifi ? "WiFi" : "NoWi");
+    _tft.print(offlineMode ? "OFFL" : syncing && blinkOn ? "SYNC" : "WiFi");
 
     _tft.setTextColor(ws ? CLR_SPEED_OK : CLR_TEXT_SECONDARY);
     _tft.setCursor(38, 7);
